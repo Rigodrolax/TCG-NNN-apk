@@ -20,7 +20,6 @@
   #ask h2 { margin: 0; font-size: 20px; }
   #ask p { margin: 0; color: #b9b3d1; font-size: 14px; }
   #ask input { padding: 12px; border-radius: 10px; border: 1px solid #4a4466; background: #141020; color: #fff; font: 600 16px system-ui, sans-serif; }
-  #nnn-topic { display: none; }
 </style>
 </head>
 <body>
@@ -30,21 +29,18 @@
   <h1>🎴 Cartes NNN 2026</h1>
   <div class="who">Joueur : <b id="who">…</b> <button class="btn ghost" id="chg" type="button">Changer</button></div>
   <button class="btn gold" id="open" type="button" disabled>Chargement du jeu…</button>
-  <div id="status">Tes messages sur le topic NNN sont comptés automatiquement pour tes boosters.</div>
+  <div id="status">Gagne des boosters en jouant : niveaux, défis du jour et booster quotidien.</div>
 </div>
 <div id="ask"><form>
   <h2>Ton pseudo jeuxvideo.com</h2>
-  <p>Écris ton pseudo exactement comme sur le forum. Il sert pour le mode en ligne et pour compter tes messages du topic NNN (1 booster tous les 40 messages).</p>
+  <p>Écris ton pseudo exactement comme sur le forum. Il sert pour le mode en ligne (ton nom face aux autres joueurs).</p>
   <input name="p" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pseudo" required>
   <button class="btn gold" type="submit">Valider</button>
 </form></div>
-<!-- messages du topic NNN, lus en arrière-plan (invisibles) : le jeu y compte les tiens -->
-<div id="nnn-topic"></div>
 <script>
 (function () {
-  var TOPIC = '77479206', BASE = 'https://www.jeuxvideo.com/forums/42-51-' + TOPIC + '-';
   var who = document.getElementById('who'), hdr = document.querySelector('.headerAccount__pseudo'), ask = document.getElementById('ask');
-  var openBtn = document.getElementById('open'), status = document.getElementById('status');
+  var openBtn = document.getElementById('open');
   function pseudo() { try { return JSON.parse(localStorage.getItem('nnnapp:nnn_pseudo') || 'null'); } catch (e) { return null; } }
   function show() { var p = pseudo() || ''; hdr.textContent = p; who.textContent = p || '—'; }
   function askPseudo(then) {
@@ -67,49 +63,7 @@
     openBtn.disabled = false; openBtn.textContent = 'Ouvrir le jeu';
     openBtn.onclick = function () { var f = document.querySelector('.bb-fab'); if (f) f.click(); };
     setTimeout(function () { openBtn.onclick(); }, 300);
-    poll(); setInterval(poll, 120000); window.nnnPoll = poll;
   };
-  // ---- lecture du topic NNN (dernières pages) ----
-  function get(url) {
-    return new Promise(function (res) {
-      window.GM_xmlhttpRequest({ method: 'GET', url: url, timeout: 20000,
-        onload: function (r) { res(r.status === 200 ? r.responseText : null); }, onerror: function () { res(null); }, ontimeout: function () { res(null); } });
-    });
-  }
-  function parse(html) { return new DOMParser().parseFromString(html, 'text/html'); }
-  function lastPage(doc) {
-    var n = 1, re = new RegExp('-' + TOPIC + '-(\\d+)-');
-    doc.querySelectorAll('a[href]').forEach(function (a) { var m = re.exec(a.getAttribute('href')); if (m) n = Math.max(n, +m[1]); });
-    return n;
-  }
-  function msgs(doc) {
-    var out = [];
-    doc.querySelectorAll('.bloc-message-forum, .messageUser').forEach(function (m) {
-      if (m.parentElement && m.parentElement.closest('.bloc-message-forum, .messageUser')) return;
-      m.querySelectorAll('iframe, video, audio, script, source').forEach(function (x) { x.remove(); });
-      m.querySelectorAll('img').forEach(function (x) { x.removeAttribute('src'); x.removeAttribute('srcset'); x.removeAttribute('data-src'); });   // rien à télécharger
-      out.push(document.importNode(m, true));
-    });
-    return out;
-  }
-  var busy = false, known = 0;
-  function poll() {
-    if (busy || !pseudo()) return; busy = true;
-    get(BASE + '1-0-1-0-a.htm').then(function (h) {
-      if (!h) throw 0;
-      var d1 = parse(h), last = Math.max(lastPage(d1), known); known = last;
-      var pages = [last]; if (last > 1) pages.unshift(last - 1);
-      return Promise.all(pages.map(function (p) { return p === 1 ? Promise.resolve(h) : get(BASE + p + '-0-1-0-a.htm'); })).then(function (hs) {
-        var box = document.getElementById('nnn-topic'), frag = document.createDocumentFragment(), n = 0;
-        hs.forEach(function (x) { if (x) msgs(parse(x)).forEach(function (m) { frag.appendChild(m); n++; }); });
-        if (!n) throw 0;
-        box.innerHTML = ''; box.appendChild(frag);
-        status.textContent = 'Topic NNN lu (page ' + last + ') : tes nouveaux messages comptent pour tes boosters. Vérifié à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '.';
-      });
-    }).catch(function () {
-      status.textContent = 'Impossible de lire le topic NNN pour le moment (connexion ?). Nouvel essai dans 2 minutes.';
-    }).then(function () { busy = false; });
-  }
 })();
 </script>
 <script src="/__nnnapp__/boot.js"></script>

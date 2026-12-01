@@ -2,8 +2,8 @@
 
 Le jeu de cartes de Balade92, seul, sans Tampermonkey et sans le forum.
 
-- L'appli ouvre directement le jeu. Au premier lancement, on écrit son pseudo jeuxvideo.com (pour le mode en ligne et les boosters).
-- Les messages postés sur le topic NNN (depuis n'importe où) sont comptés automatiquement : l'appli lit le topic en arrière-plan toutes les 2 minutes.
+- L'appli ouvre directement le jeu. Au premier lancement, on écrit son pseudo jeuxvideo.com (pour le mode en ligne).
+- Les boosters se gagnent en jouant, exactement comme dans le script : niveaux (expérience des duels), défis du jour et booster quotidien.
 - C'est exactement le même jeu que le script du PC, avec le même serveur Firebase : on joue en ligne contre les joueurs PC.
 - **Le jeu se met à jour tout seul** : à chaque lancement, l'appli regarde la version du script sur `Rigodrolax/TCG-NNN` et la télécharge si elle est plus récente. Pas besoin de réinstaller l'appli pour une nouvelle version du jeu.
 
